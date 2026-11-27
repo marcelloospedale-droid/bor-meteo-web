@@ -14,13 +14,15 @@ function windows(periods){return periods.map(p=>`${clock(p.start)}–${clock(p.e
 function getRows(){return cities.map((city,i)=>{try{return {...city,forecast:summarize(forecasts[i],currentDay())};}catch{return {...city,error:true};}});}
 function render(){
   $('tonight').classList.toggle('active',offset===0);$('tomorrow').classList.toggle('active',offset===1);
-  $('tonight').setAttribute('aria-pressed',String(offset===0));$('tomorrow').setAttribute('aria-pressed',String(offset===1));
+  $('day-after').classList.toggle('active',offset===2);
+  $('tonight').setAttribute('aria-pressed',String(offset===0));$('tomorrow').setAttribute('aria-pressed',String(offset===1));$('day-after').setAttribute('aria-pressed',String(offset===2));
   const day=currentDay();$('night-date').textContent=`${dateLabel(day)} / ${dateLabel(plusDays(day,1))}`;
   if(!forecasts.length)return;
   const rows=getRows(),valid=rows.filter(r=>r.forecast),wet=valid.filter(r=>r.forecast.alert);
   $('summary-icon').replaceChildren(icon(wet.length?'rain':'clear').firstChild);
   $('summary-title').textContent=valid.length!==cities.length?'Previsioni parzialmente disponibili':wet.length?`Pioggia prevista in ${wet.length} ${wet.length===1?'località':'località'}`:'Una notte senza pioggia sopra soglia';
-  $('summary-text').textContent=wet.length?wet.map(r=>r.name).join(' · '):valid.length===cities.length?'Nelle sei città monitorate, nessuna ora raggiunge 0,1 mm.':'Alcuni dati mancano: non è possibile escludere la pioggia.';
+  const summary=wet.length?wet.map(r=>r.name).join(' · '):valid.length===cities.length?'Nelle sei città monitorate, nessuna ora raggiunge 0,1 mm.':'Alcuni dati mancano: non è possibile escludere la pioggia.';
+  $('summary-text').textContent=offset===2?summary+' Previsione indicativa: può cambiare più facilmente.':summary;
   const box=$('cities');box.replaceChildren();
   for(const row of rows){
     const f=row.forecast;const button=element('button','city-card'+(row.id===selected?' selected':''));button.type='button';button.setAttribute('aria-pressed',String(row.id===selected));button.setAttribute('aria-label',`${row.name}: ${f?f.alert?'pioggia prevista':'nessuna pioggia sopra soglia':'dati non disponibili'}. Mostra dettaglio`);
@@ -66,8 +68,9 @@ $('notifications').addEventListener('click',notificationHelp);$('notification-de
 $('close-dialog').addEventListener('click',()=>$('help-dialog').close());$('help-dialog').addEventListener('click',e=>{if(e.target===$('help-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstall=event;});
 $('install').addEventListener('click',async()=>{if(deferredInstall){await deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;return;}help('BOR Meteo, come un’app','<p>Apri il sito nel browser del dispositivo e aggiungilo alla schermata principale.</p><ul><li><strong>iPhone / iPad:</strong> in Safari, premi Condividi, poi Aggiungi alla schermata Home.</li><li><strong>Android:</strong> in Chrome, apri il menu ⋮ e scegli Installa app oppure Aggiungi a schermata Home.</li><li><strong>PC:</strong> in Chrome o Edge usa l’opzione per installare il sito come app, se disponibile.</li><li><strong>Mac:</strong> nelle versioni recenti di Safari, File → Aggiungi al Dock.</li></ul><p>Funziona anche direttamente dal browser, senza installazione. L’accesso può richiedere il tuo account ChatGPT.</p>');});
-$('tonight').addEventListener('click',()=>{offset=0;render();});$('tomorrow').addEventListener('click',()=>{offset=1;render();});$('refresh').addEventListener('click',()=>load(true));
+$('tonight').addEventListener('click',()=>{offset=0;render();});$('tomorrow').addEventListener('click',()=>{offset=1;render();});$('day-after').addEventListener('click',()=>{offset=2;render();});$('refresh').addEventListener('click',()=>load(true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&downloadedAt&&Date.now()-downloadedAt>15*60000)load();});
+setInterval(()=>{if(!document.hidden)load(true);},15*60000);
 async function init(){try{const r=await fetch('./cities.json');if(!r.ok)throw Error();cities=await r.json();await load();}catch{showNotice('Configurazione delle località non raggiungibile. Ricarica la pagina.');}}
 init();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});
