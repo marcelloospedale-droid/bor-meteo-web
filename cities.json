@@ -1,0 +1,8 @@
+[
+  {"id":"063049","name":"Napoli","province":"NA","latitude":40.8400998,"longitude":14.2500966,"region":"Campania"},
+  {"id":"061022","name":"Caserta","province":"CE","latitude":41.0746371,"longitude":14.3324351,"region":"Campania"},
+  {"id":"065116","name":"Salerno","province":"SA","latitude":40.6784645,"longitude":14.756079,"region":"Campania"},
+  {"id":"064008","name":"Avellino","province":"AV","latitude":40.9139371,"longitude":14.7952966,"region":"Campania"},
+  {"id":"062008","name":"Benevento","province":"BN","latitude":41.1298996,"longitude":14.7771972,"region":"Campania"},
+  {"id":"058091","name":"Roma","province":"RM","latitude":41.892984,"longitude":12.4835363,"region":"Lazio"}
+]

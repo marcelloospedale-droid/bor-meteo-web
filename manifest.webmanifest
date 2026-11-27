@@ -1,0 +1,1 @@
+{"id":"./","name":"BOR Meteo","short_name":"BOR Meteo","description":"Quando pioverà e quanto: le tue località, la tua notte.","lang":"it","start_url":"./","scope":"./","display":"standalone","background_color":"#080e16","theme_color":"#080e16","icons":[{"src":"assets/bor-meteo.png","sizes":"1280x1280","type":"image/png","purpose":"any"}]}
