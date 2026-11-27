@@ -1,4 +1,4 @@
-const CACHE='bor-meteo-shell-v2';
+const CACHE='bor-meteo-shell-v3';
 const SHELL=['./','./index.html','./style.css','./app.js','./weather.mjs','./cities.json','./manifest.webmanifest','./assets/bor-meteo.png','./assets/bor-logo.jpg'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);for(const path of SHELL){try{const response=await fetch(path,{cache:'reload'});if(response.ok&&!response.redirected)await cache.put(path,response);}catch{}}await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('bor-meteo-shell-')&&name!==CACHE)await caches.delete(name);await self.clients.claim();})()));
