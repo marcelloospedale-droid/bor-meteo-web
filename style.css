@@ -37,3 +37,17 @@ dialog{max-height:85dvh;overflow-y:auto;overscroll-behavior:contain}
  footer{padding-bottom:max(24px,env(safe-area-inset-bottom))}
 }
 @media(max-width:350px){.city-card{column-gap:6px}.city-state{max-width:100px}.city-top .weather-icon{display:none}.date-tab{font-size:.8125rem!important}.intro .eyebrow{letter-spacing:.08em}}
+
+/* iOS Home: keep content below the status bar and inside the display cutouts. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{padding-top:env(safe-area-inset-top,0px)}
+.topbar{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media(display-mode:standalone) and (max-width:600px){
+ .topbar{height:56px}.brand img{width:34px;height:34px}
+ .intro{padding:16px 0}.intro .eyebrow{display:none}
+ .intro h1{font-size:1.75rem;line-height:1.15;margin-bottom:8px}
+ .intro h1 br{display:none}.intro h1 span::before{content:" "}
+ .intro p:not(.eyebrow){font-size:.875rem;line-height:1.45;max-width:275px}
+ .brand-art{width:112px;height:112px;right:-24px;top:0;opacity:.12}.brand-art img{width:112px;height:112px}
+ .section-heading{margin-top:20px}.section-heading .eyebrow{display:none}
+}
