@@ -29,7 +29,8 @@ export function summarize(payload,day){
     if(t<=start||t>end)return;
     const rain=h.rain[i],showers=h.showers[i],probability=h.precipitation_probability[i];
     if(![rain,showers,probability].every(v=>typeof v==='number'&&Number.isFinite(v))||rain<0||showers<0||probability<0||probability>100)throw Error('Previsioni non disponibili');
-    hours.push({time:t-3600,mm:Math.round((rain+showers)*1000)/1000,probability,temp:h.temperature_2m[i],code:h.weather_code[i]});
+    const gust=h.wind_gusts_10m?.[i],wind=h.wind_speed_10m?.[i-1];
+    hours.push({time:t-3600,mm:Math.round((rain+showers)*1000)/1000,probability,temp:h.temperature_2m[i],code:h.weather_code[i],gust:Number.isFinite(gust)?gust:null,wind:Number.isFinite(wind)?wind:null});
   });
   if(hours.length!==(end-start)/3600||hours.some((h,i)=>h.time!==start+i*3600))throw Error('Previsione notturna incompleta');
   const peak=Math.max(...hours.map(h=>h.mm));
