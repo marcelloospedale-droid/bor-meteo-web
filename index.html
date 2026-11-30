@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#080e16"><meta name="description" content="BOR Meteo: quando pioverà e quanto. Napoli, Caserta, i capoluoghi campani e Roma, con il dettaglio della prossima notte.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>BOR Meteo · La tua notte, in chiaro</title>
-<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -16,7 +16,7 @@
 <symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/></symbol>
 <symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
 </defs></svg>
-<header class="topbar"><a class="brand" href="./" aria-label="BOR Meteo, pagina iniziale"><img src="assets/bor-meteo.png" alt="BOR Meteo"><span>BOR<span class="brand-light"> METEO</span></span></a><nav aria-label="Menu principale"><button id="notifications" class="quiet"><svg><use href="#ico-bell"/></svg><span>Avvisi</span></button></nav></header>
+<header class="topbar"><a class="brand" href="./" aria-label="BOR Meteo, pagina iniziale"><img src="assets/bor-meteo.png" alt="BOR Meteo"><span>BOR<span class="brand-light"> METEO</span></span></a><nav aria-label="Menu principale"><button id="notifications" class="quiet" aria-label="Informazioni sugli avvisi"><svg><use href="#ico-bell"/></svg><span>Avvisi</span></button></nav></header>
 <main>
 <section class="intro"><div><p class="eyebrow">IL TUO OSSERVATORIO PERSONALE</p><h1>La tua notte,<br><span>in chiaro.</span></h1><p>Quando pioverà. Dove. E quanto.<br>Le previsioni che contano, tutte in un posto.</p></div><div class="brand-art"><img src="assets/bor-meteo.png" alt="Logo BOR Meteo con nuvole azzurre"></div></section>
 <section class="controls" aria-label="Periodo di previsione"><div class="date-controls"><button id="tonight" class="date-tab active" aria-pressed="true">Questa notte</button><button id="tomorrow" class="date-tab" aria-pressed="false">Domani notte</button><button id="day-after" class="date-tab" aria-pressed="false">Dopodomani</button></div><div class="refresh-wrap"><span id="updated">Caricamento previsioni…</span><button id="refresh" class="icon-button" aria-label="Aggiorna le previsioni"><svg><use href="#ico-refresh"/></svg></button></div></section>
@@ -31,4 +31,4 @@
 <footer><div class="footer-brand"><img src="assets/bor-logo.jpg" alt="BOR Trusted People"><span>Il meteo, dalla tua prospettiva.</span></div><div>Previsioni <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Dati rielaborati per la fascia 18:00–06:00. Non sono allerte ufficiali.</div></footer>
 </main>
 <dialog id="help-dialog"><div class="dialog-head"><h2 id="help-title"></h2><button id="close-dialog" aria-label="Chiudi" class="close-button">×</button></div><div id="help-body"></div></dialog>
-<script type="module" src="app.js?v=5"></script></body></html>
+<script type="module" src="app.js?v=6"></script></body></html>

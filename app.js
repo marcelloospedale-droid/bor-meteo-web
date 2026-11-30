@@ -1,4 +1,4 @@
-import {TZ,THRESHOLD,localDay,plusDays,summarize} from './weather.mjs';
+import {TZ,THRESHOLD,localDay,plusDays,summarize,usableCache} from './weather.mjs?v=6';
 const $=id=>document.getElementById(id);
 const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
 const fmt=n=>format.format(n);
@@ -33,7 +33,7 @@ function render(){
     button.append(element('p','city-window',f?f.alert?windows(f.periods):'Nessuna fascia di pioggia':'Previsione da verificare'));
     const metrics=element('div','city-metrics');for(const [label,value,unit] of [['Totale notte',f?fmt(f.total):'—','mm'],['Probabilità max',f?fmt(f.probability):'—','%']]){const metric=element('div');metric.append(element('span','',label));const amount=element('b','',value+' ');amount.append(element('small','',unit));metric.append(amount);metrics.append(metric);}button.append(metrics);
     if(f){const gusts=f.hours.filter(h=>h.gust!==null);const peak=gusts.reduce((a,b)=>a.gust>=b.gust?a:b,{gust:-1});button.append(element('p','gust-info',gusts.length?`Raffica max ${fmt(peak.gust)} km/h · ${clock(peak.time)}–${clock(peak.time+3600)}`:'Raffiche non disponibili'));}
-    button.addEventListener('click',()=>{selected=row.id;render();});box.append(button);
+    button.addEventListener('click',()=>{selected=row.id;render();if(window.matchMedia('(max-width:600px)').matches)$('detail').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth',block:'start'});});box.append(button);
   }
   const row=rows.find(r=>r.id===selected)||rows[0];renderDetail(row);
 }
@@ -47,11 +47,11 @@ function renderDetail(row){
   $('detail-total').textContent=`Totale ${fmt(f.total)} mm · Picco ${fmt(f.peak)} mm/ora`;
   [...$('hourly').children].forEach((item,i)=>{const h=f.hours[i];const label=h.mm<THRESHOLD?'Asciutto':h.mm<2?'Debole':h.mm<6?'Moderata':'Forte';item.classList.add(h.mm<THRESHOLD?'rain-none':h.mm<2?'rain-light':h.mm<6?'rain-medium':'rain-heavy');item.append(element('span','rain-label',label));item.tabIndex=0;item.setAttribute('role','button');item.setAttribute('aria-label',`${clock(h.time)}: ${label}, ${fmt(h.mm)} mm. Apri dettagli`);const open=()=>help('Dettaglio orario',`<p>${row.name} · ${clock(h.time)}–${clock(h.time+3600)}</p><p>Pioggia: <strong>${fmt(h.mm)} mm</strong> (${label})<br>Probabilità: ${fmt(h.probability)}%<br>Vento alle ${clock(h.time)}: ${h.wind===null?'non disponibile':fmt(h.wind)+' km/h'}<br>Raffica massima nell’ora: ${h.gust===null?'non disponibile':fmt(h.gust)+' km/h'}</p>`);item.addEventListener('click',open);item.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});});
 }
-function cached(){try{const data=JSON.parse(localStorage.getItem(CACHE_KEY));return data&&Array.isArray(data.forecasts)&&data.forecasts.length===cities.length?data:null;}catch{return null;}}
+function cached(){try{const data=JSON.parse(localStorage.getItem(CACHE_KEY));return usableCache(data,cities.length,currentDay())?data:null;}catch{return null;}}
 function markUpdated(prefix='Aggiornato'){$('updated').textContent=downloadedAt?`${prefix} ${new Date(downloadedAt).toLocaleString('it-IT',{timeZone:TZ,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}`:'Previsioni non disponibili';}
 async function load(force=false){
   if(loading||Date.now()-lastAttempt<5000)return;loading=true;lastAttempt=Date.now();$('refresh').disabled=true;
-  const old=cached();
+  const old=cached() || (forecasts.length ? {forecasts,downloadedAt} : null);
   if(!force&&old&&Date.now()-old.downloadedAt<15*60000){forecasts=old.forecasts;downloadedAt=old.downloadedAt;markUpdated();showNotice('');render();loading=false;$('refresh').disabled=false;return;}
   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),45000);
   try{
@@ -71,9 +71,9 @@ function notificationHelp(){help('Gli avvisi restano con te','<p>Il controllo au
 $('notifications').addEventListener('click',notificationHelp);$('notification-details').addEventListener('click',notificationHelp);
 $('close-dialog').addEventListener('click',()=>$('help-dialog').close());$('help-dialog').addEventListener('click',e=>{if(e.target===$('help-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();});
-$('tonight').addEventListener('click',()=>{offset=0;render();});$('tomorrow').addEventListener('click',()=>{offset=1;render();});$('day-after').addEventListener('click',()=>{offset=2;render();});$('refresh').addEventListener('click',()=>load(true));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&downloadedAt&&Date.now()-downloadedAt>15*60000)load();});
-setInterval(()=>{if(!document.hidden){load(true);}},15*60000);
-async function init(){try{const r=await fetch('./cities.json');if(!r.ok)throw Error();cities=await r.json();await load();}catch{showNotice('Configurazione delle località non raggiungibile. Ricarica la pagina.');}}
+$('tonight').addEventListener('click',()=>{offset=0;render();});$('tomorrow').addEventListener('click',()=>{offset=1;render();});$('day-after').addEventListener('click',()=>{offset=2;render();});$('refresh').addEventListener('click',()=>cities.length?load(true):init());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(!cities.length)init();else if(!downloadedAt||Date.now()-downloadedAt>15*60000)load();}});
+setInterval(()=>{if(!document.hidden){if(cities.length)load(true);else init();}},15*60000);
+async function init(){try{const r=await fetch('./cities.json');if(!r.ok)throw Error();const data=await r.json();if(!Array.isArray(data)||!data.length||data.some(c=>!c.id||!c.name||!Number.isFinite(c.latitude)||!Number.isFinite(c.longitude)))throw Error();cities=data;await load();}catch{showNotice('Località non raggiungibili. Controlla la connessione e premi Aggiorna per riprovare.');}}
 init();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('./sw.js').catch(()=>{});

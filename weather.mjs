@@ -36,3 +36,8 @@ export function summarize(payload,day){
   const peak=Math.max(...hours.map(h=>h.mm));
   return {start,end,hours,periods:periods(hours),total:Math.round(hours.reduce((s,h)=>s+h.mm,0)*100)/100,peak,probability:Math.max(...hours.map(h=>h.probability)),alert:hours.some(h=>h.mm>=THRESHOLD),intensity:peak>=6?'Forte':peak>=2?'Moderata':peak>0?'Debole':'Assente'};
 }
+
+export function usableCache(data,count,day,now=Date.now()){
+ if(!data||!Number.isFinite(data.downloadedAt)||data.downloadedAt<=0||data.downloadedAt>now||!Array.isArray(data.forecasts)||data.forecasts.length!==count||!count)return false;
+ try{data.forecasts.forEach(p=>summarize(p,day));return true;}catch{return false;}
+}
