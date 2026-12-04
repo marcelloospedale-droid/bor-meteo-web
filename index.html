@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#080e16"><meta name="description" content="BOR Meteo: quando pioverà e quanto. Napoli, Caserta, i capoluoghi campani e Roma, con il dettaglio della prossima notte.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>BOR Meteo · La tua notte, in chiaro</title>
-<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css?v=7">
+<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="dashboard.css?v=8">
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -18,17 +18,18 @@
 </defs></svg>
 <header class="topbar"><a class="brand" href="./" aria-label="BOR Meteo, pagina iniziale"><img src="assets/bor-meteo.png" alt="BOR Meteo"><span>BOR<span class="brand-light"> METEO</span></span></a><nav aria-label="Menu principale"><button id="notifications" class="quiet" aria-label="Informazioni sugli avvisi"><svg><use href="#ico-bell"/></svg><span>Avvisi</span></button></nav></header>
 <main>
-<section class="intro"><div><p class="eyebrow">IL TUO OSSERVATORIO PERSONALE</p><h1>La tua notte,<br><span>in chiaro.</span></h1><p>Quando pioverà. Dove. E quanto.<br>Le previsioni che contano, tutte in un posto.</p></div><div class="brand-art"><img src="assets/bor-meteo.png" alt="Logo BOR Meteo con nuvole azzurre"></div></section>
 <section class="controls" aria-label="Periodo di previsione"><div class="date-controls"><button id="tonight" class="date-tab active" aria-pressed="true">Questa notte</button><button id="tomorrow" class="date-tab" aria-pressed="false">Domani notte</button><button id="day-after" class="date-tab" aria-pressed="false">Dopodomani</button></div><div class="refresh-wrap"><span id="updated">Caricamento previsioni…</span><button id="refresh" class="icon-button" aria-label="Aggiorna le previsioni"><svg><use href="#ico-refresh"/></svg></button></div></section>
 <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-<section class="night-summary" aria-label="Riepilogo della notte"><div><span class="summary-label">FASCIA OSSERVATA</span><p id="night-date">18:00 — 06:00</p></div><div class="summary-main"><svg id="summary-icon" class="weather-icon"><use href="#ico-cloud"/></svg><div><h2 id="summary-title">Prepariamo il quadro della notte</h2><p id="summary-text">Napoli, Caserta e le tue altre località.</p></div></div><div class="summary-meta"><span class="summary-label">ORA ITALIANA</span><p>18:00 <span>—</span> 06:00</p></div></section>
-<div id="night-overview" class="night-overview" aria-label="Città con pioggia"></div>
-
-<div class="section-heading"><div><p class="eyebrow">UNO SGUARDO ALLE TUE LOCALITÀ</p><h2>Campania e Roma</h2></div><p>Seleziona una città per il dettaglio orario</p></div>
-<section id="cities" class="cities" aria-label="Previsioni delle città"><p class="loading">Caricamento delle sei località…</p></section>
-<section class="detail-panel" id="detail" aria-labelledby="detail-title"><div class="detail-heading"><div><p class="eyebrow">LA NOTTE, ORA PER ORA</p><h2 id="detail-title">Napoli</h2><p id="detail-subtitle">Previsioni in caricamento</p></div><div class="legend"><span></span>Pioggia in mm per ora · premi un’ora</div></div><div id="hourly" class="hourly" tabindex="0" role="region" aria-label="Previsioni orarie, scorri orizzontalmente"></div><div class="detail-foot"><span id="detail-total">—</span><span>0,1 mm = soglia di segnalazione</span></div></section>
-<section class="bottom-panels"><article class="notification-panel"><div class="small-icon"><svg><use href="#ico-bell"/></svg></div><div><p class="eyebrow">TI AVVISIAMO NOI</p><h3>Un’occhiata al mattino.<br>Una notte più informata.</h3><p>Controlli programmati alle <b>08:07 e 16:07</b>. Se è prevista pioggia in almeno una località, ricevi il riepilogo del mattino via <b>email e Telegram</b>. Nel pomeriggio ricevi un nuovo avviso soltanto per cambiamenti significativi.</p><button id="notification-details" class="text-button">Come funzionano gli avvisi</button></div></article><article class="reading-panel"><p class="eyebrow">LEGGERE LE PREVISIONI</p><h3>Quantità e probabilità,<br>due informazioni diverse.</h3><p>I <b>millimetri</b> indicano quanta pioggia è prevista. La <b>percentuale</b> indica quanto è probabile. Una previsione non è una certezza.</p><p class="muted">Ogni scheda si riferisce alla città indicata, non all’intera provincia. I capoluoghi non rappresentano tutte le condizioni della Campania.</p></article></section>
-<footer><div class="footer-brand"><img src="assets/bor-logo.jpg" alt="BOR Trusted People"><span>Il meteo, dalla tua prospettiva.</span></div><div>Previsioni <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a><br>Dati rielaborati per la fascia 18:00–06:00. Non sono allerte ufficiali.</div></footer>
+<section class="night-summary" aria-label="Riepilogo della notte">
+  <div class="night-meta"><span id="night-date"></span><span>18:00–06:00 · ora italiana</span></div>
+  <h1 id="summary-title">Caricamento previsioni</h1>
+  <p id="summary-text">Napoli, Caserta, Salerno, Avellino, Benevento e Roma</p>
+</section>
+<section id="cities" class="cities" aria-label="Previsioni delle città"></section>
+<footer>
+  <p>Previsioni per le città indicate. Dati <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  <p>Pioggia da 0,1 mm/ora · Raffiche forti da 60 km/h.</p>
+</footer>
 </main>
-<dialog id="help-dialog"><div class="dialog-head"><h2 id="help-title"></h2><button id="close-dialog" aria-label="Chiudi" class="close-button">×</button></div><div id="help-body"></div></dialog>
-<script type="module" src="app.js?v=6"></script></body></html>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title"></h2><button id="close-dialog" aria-label="Chiudi" class="close-button">×</button></div><div id="help-body"></div></dialog>
+<script type="module" src="app.js?v=8"></script></body></html>
