@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e16"><meta name="description" content="BOR Meteo: quando pioverà e quanto. Napoli, Caserta, i capoluoghi campani e Roma, con il dettaglio della prossima notte.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Grafici · BOR Meteo</title>
+<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="dashboard.css?v=9">
+</head>
+<body>
+<svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="ico-rain" viewBox="0 0 64 64"><path d="M17 40a12 12 0 0 1 0-24 17 17 0 0 1 32 5 10 10 0 1 1 0 19Z"/><path class="rain-strokes" d="m20 48-3 7m16-7-3 7m16-7-3 7"/></symbol>
+<symbol id="ico-cloud" viewBox="0 0 64 64"><path d="M17 46a12 12 0 0 1 0-24 17 17 0 0 1 32 5 10 10 0 1 1 0 19Z"/></symbol>
+<symbol id="ico-clear" viewBox="0 0 64 64"><path d="M44 42A23 23 0 0 1 22 12a23 23 0 1 0 30 30 23 23 0 0 1-8 0Z"/></symbol>
+<symbol id="ico-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.4 7a8 8 0 0 1 13.2-1L20 8M4 16l1.4 2A8 8 0 0 0 18.6 17"/></symbol>
+<symbol id="ico-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M9 21h6"/></symbol>
+<symbol id="ico-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></symbol>
+</defs></svg>
+<header class="topbar"><a class="brand" href="./" aria-label="BOR Meteo, pagina iniziale"><img src="assets/bor-meteo.png" alt="BOR Meteo"><span>BOR<span class="brand-light"> METEO</span></span></a><nav aria-label="Menu principale"><a id="summary-link" class="nav-link" href="./">Riepilogo</a><button id="notifications" class="quiet" aria-label="Informazioni sugli avvisi"><svg><use href="#ico-bell"/></svg><span>Avvisi</span></button></nav></header>
+<main>
+<section class="controls" aria-label="Periodo di previsione"><div class="date-controls"><button id="tonight" class="date-tab active" aria-pressed="true">Questa notte</button><button id="tomorrow" class="date-tab" aria-pressed="false">Domani notte</button><button id="day-after" class="date-tab" aria-pressed="false">Dopodomani</button></div><div class="refresh-wrap"><span id="updated">Caricamento previsioni…</span><button id="refresh" class="icon-button" aria-label="Aggiorna le previsioni"><svg><use href="#ico-refresh"/></svg></button></div></section>
+<div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+<section class="night-summary chart-summary" aria-label="Riepilogo dei grafici">
+  <div class="night-meta"><span id="night-date"></span><span>18:00–06:00 · ora italiana</span></div>
+  <h1>Grafici della notte</h1>
+  <div class="chart-city-picker"><label for="chart-city">Città</label><select id="chart-city" disabled></select></div>
+  <p id="chart-status" role="status">Caricamento previsioni…</p>
+</section>
+<section id="weather-charts" class="weather-charts" aria-label="Andamento orario" hidden>
+  <div class="chart-panel">
+    <div class="chart-heading"><h2>Pioggia</h2><p id="rain-stat"></p></div>
+    <canvas id="rain-chart" role="img" aria-label="Accumulo di pioggia per ora, in millimetri. Usa il selettore Ora per leggere i valori."></canvas>
+  </div>
+  <div class="chart-panel">
+    <div class="chart-heading"><h2>Raffiche</h2><p id="wind-stat"></p></div>
+    <canvas id="wind-chart" role="img" aria-label="Raffica massima per ora, in chilometri orari. Usa il selettore Ora per leggere i valori."></canvas>
+  </div>
+  <div class="chart-panel chart-reading">
+    <label for="chart-hour">Ora</label>
+    <input id="chart-hour" type="range" min="0" max="11" value="0">
+    <output id="hour-reading" for="chart-hour" aria-live="polite"></output>
+  </div>
+</section>
+<footer>
+  <p>Previsioni per le città indicate. Dati <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.</p>
+  <p>Pioggia da 0,1 mm/ora · Raffiche forti da 60 km/h.</p>
+</footer>
+</main>
+<dialog id="help-dialog" aria-labelledby="help-title"><div class="dialog-head"><h2 id="help-title"></h2><button id="close-dialog" aria-label="Chiudi" class="close-button">×</button></div><div id="help-body"></div></dialog>
+<script type="module" src="app.js?v=9"></script></body></html>

@@ -1,3 +1,4 @@
+import {attachCharts} from './charts.mjs?v=9';
 import {TZ,THRESHOLD,localDay,plusDays,summarize,usableCache} from './weather.mjs?v=6';
 const $=id=>document.getElementById(id);
 const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
@@ -15,6 +16,20 @@ let cities = [], forecasts = [], offset = 0, downloadedAt = null, loading = fals
 const CACHE_KEY = 'bor-meteo-personal-v4';
 const WIND_THRESHOLD = 60;
 const tabs = ['tonight', 'tomorrow', 'day-after'];
+
+const chartCity = $('chart-city');
+const updateCharts = chartCity ? attachCharts({
+  rain:$('rain-chart'), wind:$('wind-chart'), slider:$('chart-hour'), reading:$('hour-reading'),
+},clock) : null;
+
+function pageLink(id, page, day, city) {
+  const link = $(id);
+  if (!link) return;
+  const target = new URL(page, location.href);
+  target.searchParams.set('date',day);
+  if (city) target.searchParams.set('city',city);
+  link.href = target;
+}
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -57,6 +72,11 @@ function render() {
     $(id).setAttribute('aria-pressed', String(active));
   });
   $('night-date').textContent = dateLabel(day) + ' / ' + dateLabel(plusDays(day, 1));
+  pageLink('chart-link','./grafici.html',day,selected);
+  if (chartCity) {
+    renderCharts(day);
+    return;
+  }
   if (!forecasts.length) return;
 
   const rows = getRows(day);
@@ -89,6 +109,37 @@ function render() {
     focusLinkedCity = false;
     $('city-' + selected).scrollIntoView({block:'nearest'});
   }
+}
+
+function renderCharts(day) {
+  if (!cities.length) return;
+  if (!chartCity.options.length) {
+    for (const city of cities) {
+      const option = element('option','',city.name);
+      option.value = city.id;
+      chartCity.append(option);
+    }
+    chartCity.disabled = false;
+  }
+  const city = cities.find(row => row.id === selected) || cities[0];
+  chartCity.value = city.id;
+  pageLink('summary-link','./',day,city.id);
+  if (!forecasts.length) return;
+  let forecast;
+  try {
+    forecast = summarize(forecasts[cities.indexOf(city)],day);
+  } catch {
+    $('weather-charts').hidden = true;
+    $('chart-status').textContent = 'Dati orari non disponibili per questa città e notte.';
+    return;
+  }
+  const gusts = forecast.hours.filter(hour => hour.gust !== null);
+  const peak = gusts.reduce((best,hour) => !best || hour.gust > best.gust ? hour : best,null);
+  $('chart-status').textContent = gusts.length < forecast.hours.length ? 'Alcuni valori delle raffiche mancano.' : '';
+  $('rain-stat').textContent = fmt(forecast.total) + ' mm totali';
+  $('wind-stat').textContent = peak ? 'Picco ' + fmt(peak.gust) + ' km/h · ' + clock(peak.time) : 'Raffiche non disponibili';
+  $('weather-charts').hidden = false;
+  updateCharts(forecast,dateLabel(plusDays(day,1)));
 }
 
 function cityCard(row) {
@@ -194,6 +245,7 @@ async function load(force=false){
     showNotice('');markUpdated();render();
   }catch{
     if(old){forecasts=old.forecasts;downloadedAt=old.downloadedAt;markUpdated('Ultimi dati salvati');showNotice('Aggiornamento non riuscito. Stai vedendo dati salvati: controlla data e ora, potrebbero non essere aggiornati.');render();}
+    else if(chartCity){showNotice('Previsioni non disponibili. Verifica la connessione e premi Aggiorna.');$('chart-status').textContent='Dati orari non disponibili.';$('updated').textContent='Aggiornamento non riuscito';}
     else{showNotice('Non riesco a scaricare le previsioni. Verifica la connessione e premi Aggiorna. Non è possibile escludere la pioggia.');$('summary-title').textContent='Previsioni non disponibili';$('summary-text').textContent='Nessun dato meteo da mostrare in questo momento.';$('cities').replaceChildren(element('p','loading','Riprova con il pulsante Aggiorna.'));$('updated').textContent='Aggiornamento non riuscito';}
   }finally{clearTimeout(timeout);loading=false;$('refresh').disabled=false;}
 }
@@ -210,9 +262,21 @@ tabs.forEach((id, index) => $(id).addEventListener('click', () => {
   const url = new URL(location.href);
   url.searchParams.delete('date');
   url.searchParams.delete('city');
+  if (chartCity) {
+    url.searchParams.set('date',currentDay());
+    if (chartCity.value) url.searchParams.set('city',chartCity.value);
+  }
   history.replaceState(null, '', url);
   render();
 }));
+chartCity?.addEventListener('change', () => {
+  selected = chartCity.value;
+  const url = new URL(location.href);
+  url.searchParams.set('city',selected);
+  url.searchParams.set('date',currentDay());
+  history.replaceState(null,'',url);
+  render();
+});
 $('refresh').addEventListener('click',()=>cities.length?load(true):init());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();if(!cities.length)init();else if(!downloadedAt||Date.now()-downloadedAt>15*60000)load();}});
 setInterval(()=>{if(!document.hidden){if(cities.length)load(true);else init();}},15*60000);
