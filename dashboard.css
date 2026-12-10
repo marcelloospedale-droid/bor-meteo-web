@@ -84,3 +84,20 @@ dialog::backdrop{background:#000a}
 .chart-reading input{min-height:44px;min-width:0;accent-color:var(--rain)}
 .chart-reading output{grid-column:1/-1;color:var(--muted);font-size:.875rem}
 @media(max-width:350px){.topbar nav .quiet span{display:none}.topbar nav .quiet{justify-content:center}.nav-link{padding-inline:5px}}
+
+/* Keep the decorative logo behind the forecast text. */
+.bor-watermark{position:relative;isolation:isolate;overflow:hidden}
+.bor-watermark::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:url("./assets/bor-logo.jpg") right 12px center / clamp(126px,32vw,230px) auto no-repeat;
+  mix-blend-mode:screen;
+  opacity:.14;
+}
+@media(max-width:600px){
+  .bor-watermark::before{background-position:right -6px center;opacity:.10}
+}
+@media(forced-colors:active){.bor-watermark::before{display:none}}
