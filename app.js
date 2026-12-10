@@ -1,7 +1,7 @@
 import {attachCharts} from './charts.mjs?v=9';
 import {TZ,THRESHOLD,localDay,plusDays,summarize,usableCache} from './weather.mjs?v=6';
 const $=id=>document.getElementById(id);
-const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:1});
+const format=new Intl.NumberFormat('it-IT',{maximumFractionDigits:2});
 const fmt=n=>format.format(n);
 const clock=epoch=>new Date(epoch*1000).toLocaleTimeString('it-IT',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
 const dateLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString('it-IT',{timeZone:TZ,day:'numeric',month:'short'});
@@ -86,12 +86,17 @@ function render() {
   const wind = attention.some(row => row.wind);
   const missing = rows.some(row => !row.forecast || row.forecast.hours.some(hour => hour.gust === null));
   const available = rows.some(row => row.forecast);
+  const count = attention.length === 1 ? '1 città' : attention.length + ' città';
+  const weather = rain && wind ? 'mixed' : rain ? 'rain' : wind ? 'wind'
+    : !available || missing ? 'cloud' : 'clear';
+  $('hero-icon').closest('.night-hero').dataset.weather = weather;
+  $('hero-icon').querySelector('use').setAttribute('href', '#ico-' + (weather === 'mixed' ? 'rain' : weather));
   $('summary-title').textContent = rain && wind ? 'Pioggia e raffiche forti'
-    : rain ? 'Pioggia prevista' : wind ? 'Raffiche forti previste'
-    : !available ? 'Previsioni non disponibili per questa notte'
+    : rain ? 'Pioggia in ' + count : wind ? 'Raffiche forti in ' + count
+    : !available ? 'Previsioni non disponibili'
     : missing ? 'Previsioni parziali' : 'Nessun fenomeno sopra soglia';
   const lines = [];
-  if (attention.length) lines.push(attention.length === 1 ? '1 città interessata' : attention.length + ' città interessate');
+  if (attention.length) lines.push(attention.map(row => row.name).join(' · '));
   if (missing && available) lines.push('Alcuni dati di pioggia o vento mancano');
   if (!available) lines.push('Seleziona un’altra notte per consultare le previsioni disponibili.');
   if (day === plusDays(localDay(), 2)) lines.push('Previsione indicativa, può cambiare');
@@ -142,6 +147,27 @@ function renderCharts(day) {
   updateCharts(forecast,dateLabel(plusDays(day,1)));
 }
 
+function weatherReading(kind, label, amount, unit, context) {
+  const block = element('span','city-reading ' + kind);
+  const title = element('span','reading-label');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg','use');
+  use.setAttribute('href','#ico-' + kind);
+  svg.setAttribute('aria-hidden','true');
+  svg.append(use);
+  title.append(svg,document.createTextNode(label));
+  const metric = element('span','reading-metric');
+  metric.append(element('strong','',amount),element('span','',unit));
+  block.append(title,metric,element('span','reading-context',context));
+  return block;
+}
+
+function displayRange(values) {
+  const min = fmt(Math.min(...values));
+  const max = fmt(Math.max(...values));
+  return min === max ? min : min + '–' + max;
+}
+
 function cityCard(row) {
   const forecast = row.forecast;
   const open = selected === row.id;
@@ -158,16 +184,19 @@ function cityCard(row) {
   indicator.setAttribute('aria-hidden','true');
   button.append(element('span','city-name',row.name), indicator);
   if (forecast?.alert) {
-    button.append(element('span','city-reading rain',
-      '🌧️ Pioggia ' + forecast.intensity.toLowerCase() + ' · ' + windows(forecast.periods) + ' · ' + fmt(forecast.total) + ' mm'));
+    const rainHours = forecast.hours.filter(hour => hour.mm >= THRESHOLD);
+    const rate = displayRange(rainHours.map(hour => hour.mm));
+    const chance = displayRange(rainHours.map(hour => hour.probability));
+    button.append(weatherReading('rain', 'Pioggia ' + forecast.intensity.toLowerCase(), rate, 'mm/ora',
+      windows(forecast.periods) + ' · Probabilità ' + chance + '%'));
   } else if (forecast && !row.wind) {
     button.append(element('span','city-context','Pioggia sotto soglia · probabilità max ' + fmt(forecast.probability) + '%'));
   } else if (!forecast) {
     button.append(element('span','city-context','Dati non disponibili per questa notte'));
   }
   if (row.wind) {
-    button.append(element('span','city-reading wind',
-      '💨 Raffiche fino a ' + fmt(row.peak.gust) + ' km/h · picco ' + windows([{start:row.peak.time,end:row.peak.time + 3600}])));
+    button.append(weatherReading('wind', 'Raffiche forti', fmt(row.peak.gust), 'km/h',
+      'Picco ' + windows([{start:row.peak.time,end:row.peak.time + 3600}])));
   } else if (forecast && forecast.hours.some(hour => hour.gust === null)) {
     button.append(element('span','city-context','Dati sulle raffiche incompleti'));
   }
@@ -251,7 +280,7 @@ async function load(force=false){
 }
 function help(title,content){$('help-title').textContent=title;$('help-body').innerHTML=content;$('help-dialog').showModal();}
 function notificationHelp() {
-  help('Avvisi BOR Meteo','<p>Controlli alle <strong>08:07 e 16:07</strong>, ora italiana, con possibili ritardi. Gli avvisi riguardano la notte dalle 18:00 alle 06:00.</p><p>Al mattino il bot avvisa via email e Telegram se prevede pioggia da <strong>0,1 mm in un’ora</strong> o raffiche da <strong>60 km/h</strong>. Nel pomeriggio segnala i cambiamenti significativi.</p><p>La pagina aggiorna le previsioni ogni 15 minuti mentre è aperta. Il pulsante Aggiorna ricarica soltanto i dati della pagina.</p>');
+  help('Avvisi BOR Meteo','<p>Controlli alle <strong>08:07 e 16:07</strong>, ora italiana, con possibili ritardi. Gli avvisi riguardano la notte dalle 18:00 alle 06:00.</p><p>Al mattino il bot avvisa via email e Telegram se prevede pioggia da <strong>0,1 mm in un’ora con probabilità almeno del 70%</strong> nella stessa ora, o raffiche da <strong>60 km/h</strong>. Nel pomeriggio segnala i cambiamenti significativi.</p><p>La pagina aggiorna le previsioni ogni 15 minuti mentre è aperta. Il pulsante Aggiorna ricarica soltanto i dati della pagina.</p>');
 }
 $('notifications').addEventListener('click',notificationHelp);
 $('close-dialog').addEventListener('click',()=>$('help-dialog').close());$('help-dialog').addEventListener('click',e=>{if(e.target===$('help-dialog')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close();}});
