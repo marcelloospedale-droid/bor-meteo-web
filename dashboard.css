@@ -99,6 +99,7 @@ dialog::backdrop{background:#000a}
 }
 .bor-watermark .night-summary{background:#142639a6}
 .bor-watermark .city-item{background:#111e2c99}
+.bor-watermark .chart-panel{background:#111e2ca6}
 .bor-watermark .date-controls{background:#111e2cd9}
 @media(forced-colors:active){.bor-watermark::before{display:none}}
 
