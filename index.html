@@ -5,9 +5,9 @@
 <meta name="theme-color" content="#080e16"><meta name="description" content="BOR Meteo: quando pioverà e quanto. Napoli, Caserta, i capoluoghi campani e Roma, con il dettaglio della prossima notte.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>BOR Meteo · La tua notte, in chiaro</title>
-<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="dashboard.css?v=10">
+<link rel="icon" href="assets/bor-meteo.png"><link rel="apple-touch-icon" href="assets/bor-meteo.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="dashboard.css?v=11">
 </head>
-<body>
+<body class="bor-watermark">
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="ico-rain" viewBox="0 0 64 64"><path d="M17 40a12 12 0 0 1 0-24 17 17 0 0 1 32 5 10 10 0 1 1 0 19Z"/><path class="rain-strokes" d="m20 48-3 7m16-7-3 7m16-7-3 7"/></symbol>
 <symbol id="ico-cloud" viewBox="0 0 64 64"><path d="M17 46a12 12 0 0 1 0-24 17 17 0 0 1 32 5 10 10 0 1 1 0 19Z"/></symbol>
@@ -20,7 +20,7 @@
 <main>
 <section class="controls" aria-label="Periodo di previsione"><div class="date-controls"><button id="tonight" class="date-tab active" aria-pressed="true">Questa notte</button><button id="tomorrow" class="date-tab" aria-pressed="false">Domani notte</button><button id="day-after" class="date-tab" aria-pressed="false">Dopodomani</button></div><div class="refresh-wrap"><span id="updated">Caricamento previsioni…</span><button id="refresh" class="icon-button" aria-label="Aggiorna le previsioni"><svg><use href="#ico-refresh"/></svg></button></div></section>
 <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
-<section class="night-summary bor-watermark" aria-label="Riepilogo della notte">
+<section class="night-summary" aria-label="Riepilogo della notte">
   <div class="night-meta"><span id="night-date"></span><span>18:00–06:00 · ora italiana</span></div>
   <h1 id="summary-title">Caricamento previsioni</h1>
   <p id="summary-text">Napoli, Caserta, Salerno, Avellino, Benevento e Roma</p>

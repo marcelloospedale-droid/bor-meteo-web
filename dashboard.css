@@ -85,19 +85,19 @@ dialog::backdrop{background:#000a}
 .chart-reading output{grid-column:1/-1;color:var(--muted);font-size:.875rem}
 @media(max-width:350px){.topbar nav .quiet span{display:none}.topbar nav .quiet{justify-content:center}.nav-link{padding-inline:5px}}
 
-/* Keep the decorative logo behind the forecast text. */
-.bor-watermark{position:relative;isolation:isolate;overflow:hidden}
+/* Center the watermark behind the dashboard, including while scrolling. */
+.bor-watermark{isolation:isolate;background:var(--bg);min-height:100vh}
 .bor-watermark::before{
   content:"";
-  position:absolute;
+  position:fixed;
   z-index:-1;
   inset:0;
   pointer-events:none;
-  background:url("./assets/bor-logo.jpg") right 12px center / clamp(126px,32vw,230px) auto no-repeat;
+  background:url("./assets/bor-logo.jpg") center / min(110vw,740px,86vh) auto no-repeat;
   mix-blend-mode:screen;
-  opacity:.14;
+  opacity:.30;
 }
-@media(max-width:600px){
-  .bor-watermark::before{background-position:right -6px center;opacity:.10}
-}
+.bor-watermark .night-summary{background:#142639a6}
+.bor-watermark .city-item{background:#111e2c99}
+.bor-watermark .date-controls{background:#111e2cd9}
 @media(forced-colors:active){.bor-watermark::before{display:none}}
