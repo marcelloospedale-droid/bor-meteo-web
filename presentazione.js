@@ -45,12 +45,14 @@ function renderCity() {
   if (!row) {
     node('city-forecast').textContent = 'Dati non disponibili';
     node('metrics').hidden = true;
+    node('hour-panel').hidden = true;
     return;
   }
   node('city-title').textContent = row.name;
   node('city-forecast').textContent = row.forecast && conditions(row) === 'Sotto soglia'
     ? 'Pioggia e raffiche sotto soglia' : conditions(row);
   node('metrics').hidden = !row.forecast;
+  renderHours(row);
   if (row.forecast) {
     node('rain-peak').textContent = number.format(row.rain.mm) + ' mm/ora';
     node('rain-time').textContent = row.rain.mm > 0
@@ -61,6 +63,44 @@ function renderCity() {
   }
   for (const button of node('cities').querySelectorAll('button')) {
     button.setAttribute('aria-pressed',String(button.dataset.city === selected));
+  }
+}
+
+function renderHours(row) {
+  node('hour-panel').hidden = !row.forecast;
+  if (!row.forecast) return;
+  const list = node('hours');
+  const hours = row.forecast.hours;
+  const rainScale = Math.max(0.1, row.rain.mm);
+  const gustScale = Math.max(10, row.gust?.gust ?? 0);
+  list.replaceChildren();
+  list.style.setProperty('--hour-count', hours.length);
+  for (const hour of hours) {
+    const tile = document.createElement('div');
+    tile.className = 'hour-tile';
+    const hourTime = time.format(new Date(hour.time * 1000));
+    if (hourTime === '00:00') tile.classList.add('midnight');
+    const label = document.createElement('span');
+    label.className = 'hour-time';
+    label.textContent = hourTime;
+    const bars = document.createElement('span');
+    bars.className = 'hour-bars';
+    bars.setAttribute('aria-hidden', 'true');
+    const rainBar = document.createElement('i');
+    rainBar.style.height = (hour.mm / rainScale * 100) + '%';
+    const gustBar = document.createElement('i');
+    gustBar.style.height = ((hour.gust ?? 0) / gustScale * 100) + '%';
+    bars.append(rainBar, gustBar);
+    const rain = document.createElement('span');
+    rain.className = 'hour-rain';
+    rain.textContent = number.format(hour.mm);
+    rain.setAttribute('aria-label', rain.textContent + ' millimetri di pioggia in un’ora');
+    const gust = document.createElement('span');
+    gust.className = 'hour-gust';
+    gust.textContent = hour.gust === null ? '—' : number.format(hour.gust);
+    gust.setAttribute('aria-label', hour.gust === null ? 'Raffiche non disponibili' : gust.textContent + ' chilometri orari');
+    tile.append(label,bars,rain,gust);
+    list.append(tile);
   }
 }
 
@@ -91,7 +131,11 @@ function render(day) {
     const label = document.createElement('span');
     name.textContent = row.name;
     label.textContent = conditions(row);
-    button.append(name,label);
+    const marker = document.createElement('span');
+    marker.className = 'city-marker';
+    marker.textContent = row.gust?.gust >= 60 ? '≈' : row.forecast?.alert ? '☂' : row.forecast ? '◐' : '–';
+    marker.setAttribute('aria-hidden','true');
+    button.append(name,marker,label);
     button.addEventListener('click', () => { selected = row.id; renderCity(); });
     list.append(button);
     if (focused === row.id) button.focus({preventScroll:true});
@@ -156,6 +200,15 @@ async function refresh() {
   }
 }
 
+function updateClock() {
+  const now = new Date();
+  const clock = node('wall-clock');
+  clock.dateTime = now.toISOString();
+  clock.textContent = time.format(now);
+}
+updateClock();
+setInterval(updateClock,10000);
+
 const fullscreen = node('fullscreen');
 if (!document.documentElement.requestFullscreen) fullscreen.hidden = true;
 fullscreen.addEventListener('click', async () => {
@@ -176,3 +229,4 @@ setInterval(() => {
   if (!document.hidden && (Date.now()-lastSuccess > refreshInterval || forecastDay !== tonight())) refresh();
 },60000);
 refresh();
+
