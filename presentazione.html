@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070e19">
+  <meta name="description" content="BOR Meteo in modalità presentazione. Previsioni notturne per sei città tra Campania e Lazio.">
+  <link rel="icon" href="./assets/bor-meteo.png">
+  <link rel="stylesheet" href="./presentazione.css">
+  <title>BOR Meteo · Presentazione</title>
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"><div class="eclipse"></div><div class="horizon"></div></div>
+  <div class="screen">
+    <header>
+      <a class="brand" href="./"><img src="./assets/bor-meteo.png" alt=""><span>BOR <span>METEO</span></span></a>
+      <div class="actions">
+        <a href="./">Dashboard</a>
+        <button id="fullscreen" type="button">Schermo intero</button>
+      </div>
+    </header>
+    <main>
+      <div class="hero">
+        <div class="headline">
+          <p id="night-label" class="eyebrow">Previsioni della notte</p>
+          <h1 id="headline">Il meteo<br>della notte.</h1>
+          <p id="overview">Campania e Roma · dalle 18:00 alle 06:00</p>
+        </div>
+        <section class="focus" aria-labelledby="city-title">
+          <p class="eyebrow">Previsione locale</p>
+          <h2 id="city-title">Napoli</h2>
+          <p id="city-forecast" class="city-forecast">Caricamento…</p>
+          <div class="metrics" id="metrics" hidden>
+            <div><span>Picco di pioggia</span><strong id="rain-peak"></strong><small id="rain-time"></small></div>
+            <div><span>Raffica massima</span><strong id="gust-peak"></strong><small id="gust-time"></small></div>
+          </div>
+        </section>
+      </div>
+      <section class="cities" aria-label="Seleziona una città" id="cities"></section>
+    </main>
+    <footer>
+      <p id="status" role="status">Aggiornamento delle previsioni…</p>
+      <p><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+    </footer>
+  </div>
+  <script type="module" src="./presentazione.js"></script>
+</body>
+</html>
